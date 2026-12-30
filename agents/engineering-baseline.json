@@ -1,0 +1,774 @@
+{
+  "specVersion": 1,
+  "catalogVersion": "1.2.0",
+  "projectId": "eduktiva",
+  "projectClass": "internal",
+  "traits": [
+    "database",
+    "file_uploads",
+    "object_storage",
+    "personal_data",
+    "realtime",
+    "user_auth",
+    "web_ui"
+  ],
+  "updatedAt": "2026-12-30",
+  "controls": {
+    "EB-001": {
+      "title": "SQL Injection",
+      "gate": "bootstrap",
+      "requirement": "Build every database query with bound parameters or a query builder that binds values; never concatenate or interpolate untrusted input into SQL, and map dynamic identifiers such as ORDER BY columns through an allowlist.",
+      "status": "pending"
+    },
+    "EB-002": {
+      "title": "XSS",
+      "gate": "bootstrap",
+      "requirement": "Render untrusted data only through auto-escaping templates or framework bindings; ban raw HTML sinks (innerHTML, dangerouslySetInnerHTML, v-html) unless input passes a vetted sanitizer, and encode for the output context.",
+      "status": "pending"
+    },
+    "EB-003": {
+      "title": "CSRF",
+      "gate": "release",
+      "requirement": "Protect cookie-authenticated state-changing requests with SameSite cookies plus a CSRF token or a verified Origin header, and never change state on GET.",
+      "status": "pending"
+    },
+    "EB-007": {
+      "title": "Path Traversal",
+      "gate": "bootstrap",
+      "requirement": "Resolve any input-influenced file path against a fixed base directory, reject absolute paths, `..` segments, and symlinks that escape the base, and prefer opaque identifiers mapped to server-chosen paths.",
+      "status": "pending"
+    },
+    "EB-009": {
+      "title": "Clickjacking",
+      "gate": "release",
+      "requirement": "Send `Content-Security-Policy: frame-ancestors 'none'` (or an explicit allowlist) and `X-Frame-Options: DENY` on every HTML response.",
+      "status": "pending"
+    },
+    "EB-010": {
+      "title": "Content Security Policy",
+      "gate": "release",
+      "requirement": "Ship a Content-Security-Policy without `unsafe-inline` or `unsafe-eval` for scripts (use nonces or hashes), with restrictive default-src, `object-src 'none'`, and `base-uri 'self'`, rolled out through report-only first.",
+      "status": "pending"
+    },
+    "EB-011": {
+      "title": "Security Headers",
+      "gate": "release",
+      "requirement": "Set `X-Content-Type-Options: nosniff`, a strict Referrer-Policy, a restrictive Permissions-Policy, and remove framework or version disclosure headers on every response.",
+      "status": "pending"
+    },
+    "EB-012": {
+      "title": "Input Validation",
+      "gate": "bootstrap",
+      "requirement": "Validate every input that crosses a trust boundary (HTTP, CLI arguments, files, queues, environment) on the server side against a schema with types, lengths, ranges, and formats; reject invalid input instead of coercing it.",
+      "status": "pending"
+    },
+    "EB-013": {
+      "title": "Server-Side Authorization",
+      "gate": "bootstrap",
+      "requirement": "Enforce authorization on the server for every protected operation through a central policy check; hiding UI elements or routes is never an access control.",
+      "status": "pending"
+    },
+    "EB-015": {
+      "title": "Least Privilege",
+      "gate": "bootstrap",
+      "requirement": "Grant every identity (service account, database role, API token, CI job, container) only the permissions its job needs; separate read and write credentials and never run with administrator credentials at runtime.",
+      "status": "pending"
+    },
+    "EB-016": {
+      "title": "RBAC",
+      "gate": "release",
+      "requirement": "Model permissions as roles mapped to explicit permissions, check permissions (not role names) in code, default to deny, and audit role assignment changes.",
+      "status": "pending"
+    },
+    "EB-017": {
+      "title": "Secrets Management",
+      "gate": "bootstrap",
+      "requirement": "Load secrets only from the environment, Keychain, or a secret manager at the process boundary; never commit, log, or bundle them into client code, and document each variable without its value in `.env.example`.",
+      "status": "pending"
+    },
+    "EB-018": {
+      "title": ".env in .gitignore",
+      "gate": "bootstrap",
+      "requirement": "Ignore `.env` and `.env.*` files (except `.env.example`) in `.gitignore` before the first commit, and confirm that no environment file is tracked.",
+      "status": "pending"
+    },
+    "EB-019": {
+      "title": "API Key Rotation",
+      "gate": "release",
+      "requirement": "Document for each credential its owner, rotation interval, and a zero-downtime rotation procedure (overlapping or dual keys), and rotate immediately on suspected exposure.",
+      "status": "pending"
+    },
+    "EB-020": {
+      "title": "Secret Scanning",
+      "gate": "bootstrap",
+      "requirement": "Run a secret scanner (for example, gitleaks, trufflehog, or provider push protection) on every change and on the full history at onboarding, and fail the change when a secret is detected.",
+      "status": "pending"
+    },
+    "EB-021": {
+      "title": "Hashing vs Encryption",
+      "gate": "bootstrap",
+      "requirement": "Use one-way hashing for values you only verify (passwords, API key lookups) and authenticated encryption (AES-256-GCM or libsodium) for values you must read back; never invent ciphers or treat encoding such as base64 as protection.",
+      "status": "pending"
+    },
+    "EB-022": {
+      "title": "Password Salting",
+      "gate": "bootstrap",
+      "requirement": "Store passwords only as salted hashes with a unique random salt per password (built into bcrypt and Argon2 encodings); never store plaintext, reversible, or unsalted fast hashes such as MD5 or SHA-family digests.",
+      "status": "pending"
+    },
+    "EB-023": {
+      "title": "bcrypt & Argon2",
+      "gate": "bootstrap",
+      "requirement": "Hash passwords with Argon2id (preferred) or bcrypt with a tuned cost, store the parameters with the hash, and rehash on login when parameters are upgraded.",
+      "status": "pending"
+    },
+    "EB-024": {
+      "title": "JWT Expiry",
+      "gate": "release",
+      "requirement": "Issue short-lived access tokens with `exp`, `iat`, `aud`, and `iss`; verify signatures with an explicit algorithm allowlist (never `none`) and validate every claim on each request.",
+      "status": "pending"
+    },
+    "EB-025": {
+      "title": "Refresh Tokens",
+      "gate": "release",
+      "requirement": "Store refresh tokens server-side as hashes, rotate them on every use, revoke the whole token family on reuse, and deliver them in HttpOnly Secure cookies or secure platform storage.",
+      "status": "pending"
+    },
+    "EB-026": {
+      "title": "OAuth 2.0",
+      "gate": "release",
+      "requirement": "When delegating authorization or login, use the Authorization Code flow with PKCE, exact redirect URI matching, `state` validation, and minimal scopes; never use the implicit or password grants.",
+      "status": "pending"
+    },
+    "EB-027": {
+      "title": "OpenID Connect",
+      "gate": "release",
+      "requirement": "For federated login, validate ID tokens (JWKS signature, `iss`, `aud`, `exp`, `nonce`) through a maintained OIDC library, and key accounts by issuer plus subject, never by email alone.",
+      "status": "pending"
+    },
+    "EB-028": {
+      "title": "Session Fixation",
+      "gate": "release",
+      "requirement": "Regenerate the session identifier on login, privilege change, and logout; set session cookies HttpOnly, Secure, and SameSite, and enforce idle and absolute expiry.",
+      "status": "pending"
+    },
+    "EB-029": {
+      "title": "MFA",
+      "gate": "release",
+      "requirement": "Offer multi-factor authentication (TOTP or WebAuthn/passkeys) to all users, require it for administrators and sensitive actions, and protect recovery codes like passwords.",
+      "status": "pending"
+    },
+    "EB-030": {
+      "title": "Brute Force Protection",
+      "gate": "release",
+      "requirement": "Rate-limit authentication, OTP, password reset, and other guessable endpoints per account and per IP with progressive delays or temporary lockout, and alert on spikes.",
+      "status": "pending"
+    },
+    "EB-031": {
+      "title": "Account Enumeration",
+      "gate": "release",
+      "requirement": "Return identical responses, status codes, and timing for known and unknown accounts on login, signup, and password reset; communicate account state through the registered channel instead.",
+      "status": "pending"
+    },
+    "EB-032": {
+      "title": "Timing Attacks",
+      "gate": "release",
+      "requirement": "Compare secrets, tokens, signatures, and hashes with constant-time functions (for example, `crypto.timingSafeEqual`) and never early-exit on secret material.",
+      "status": "pending"
+    },
+    "EB-033": {
+      "title": "File Upload Validation",
+      "gate": "release",
+      "requirement": "Enforce size limits, verify content type by magic bytes against an allowlist, generate server-side file names, store outside the web root or in object storage, serve with `Content-Disposition` and `nosniff`, and malware-scan files shared with others.",
+      "status": "pending"
+    },
+    "EB-037": {
+      "title": "Encryption at Rest",
+      "gate": "release",
+      "requirement": "Enable encryption at rest for databases, volumes, backups, and buckets (managed KMS keys at minimum) and apply field-level encryption to highly sensitive values.",
+      "status": "pending"
+    },
+    "EB-038": {
+      "title": "Dependency Vulnerabilities",
+      "gate": "bootstrap",
+      "requirement": "Scan dependencies for known vulnerabilities in CI (npm audit, pip-audit, osv-scanner, Dependabot, or Renovate), fail on high or critical findings without an accepted exception, and patch within a defined SLA.",
+      "status": "pending"
+    },
+    "EB-039": {
+      "title": "Supply Chain Attacks",
+      "gate": "bootstrap",
+      "requirement": "Install from lockfiles with integrity hashes, disable or allowlist install scripts, pin CI actions by commit SHA, review new dependencies for maintainers and adoption, and prefer packages with provenance.",
+      "status": "pending"
+    },
+    "EB-040": {
+      "title": "Threat Modeling",
+      "gate": "bootstrap",
+      "requirement": "Write a short threat model before building: assets, trust boundaries, entry points, top threats (STRIDE), and mitigations mapped to these control IDs; revisit it when architecture or traits change.",
+      "status": "pending"
+    },
+    "EB-041": {
+      "title": "Indexes",
+      "gate": "release",
+      "requirement": "Index columns used by frequent WHERE, JOIN, ORDER BY, and foreign-key lookups, avoid redundant indexes, and justify each index with a query it serves.",
+      "status": "pending"
+    },
+    "EB-042": {
+      "title": "EXPLAIN ANALYZE",
+      "gate": "release",
+      "requirement": "Inspect the execution plan (EXPLAIN ANALYZE or the engine equivalent) for every hot or slow query before release and after schema changes, and record the result.",
+      "status": "pending"
+    },
+    "EB-043": {
+      "title": "N+1 Queries",
+      "gate": "release",
+      "requirement": "Load related data with joins, batched IN queries, or data loaders, and guard list endpoints with a query-count assertion or review rule.",
+      "status": "pending"
+    },
+    "EB-044": {
+      "title": "Full Table Scans",
+      "gate": "release",
+      "requirement": "Prevent unbounded full table scans in request paths: every list query is indexed and paginated, and slow-query logging flags sequential scans on large tables.",
+      "status": "pending"
+    },
+    "EB-045": {
+      "title": "Connection Pooling",
+      "gate": "release",
+      "requirement": "Use a bounded connection pool (or a pooler for serverless runtimes) sized below the database connection limit, with acquisition timeouts and connection reuse across requests.",
+      "status": "pending"
+    },
+    "EB-046": {
+      "title": "Database Migrations",
+      "gate": "bootstrap",
+      "requirement": "Change schemas only through versioned, reviewed migration files applied by a tool in CI/CD, never by hand in production, and keep each migration compatible with the running application version (expand and contract).",
+      "status": "pending"
+    },
+    "EB-047": {
+      "title": "Down Migrations",
+      "gate": "release",
+      "requirement": "Provide a tested rollback path for each migration (down migration or documented forward fix) and exercise it against production-like data before release.",
+      "status": "pending"
+    },
+    "EB-048": {
+      "title": "Transactions",
+      "gate": "bootstrap",
+      "requirement": "Wrap multi-statement writes that must succeed or fail together in a single transaction, keep transactions short, and never call external services while holding one.",
+      "status": "pending"
+    },
+    "EB-049": {
+      "title": "ACID",
+      "gate": "release",
+      "requirement": "Document which operations rely on atomicity, consistency, isolation, and durability, and choose a datastore and configuration that actually provides those guarantees.",
+      "status": "pending"
+    },
+    "EB-050": {
+      "title": "Isolation Levels",
+      "gate": "release",
+      "requirement": "Choose the transaction isolation level per operation deliberately (stronger levels for invariants) and retry serialization failures.",
+      "status": "pending"
+    },
+    "EB-051": {
+      "title": "Deadlocks",
+      "gate": "release",
+      "requirement": "Acquire locks in a consistent order, keep transactions short, set lock and statement timeouts, and retry deadlock-aborted transactions with backoff.",
+      "status": "pending"
+    },
+    "EB-052": {
+      "title": "Optimistic Locking",
+      "gate": "release",
+      "requirement": "Protect concurrently edited records with a version column or ETag compare-and-set, and return a conflict (409 or 412) instead of silently overwriting.",
+      "status": "pending"
+    },
+    "EB-053": {
+      "title": "Pessimistic Locking",
+      "gate": "release",
+      "requirement": "Use row locks (SELECT ... FOR UPDATE, SKIP LOCKED for work queues) or advisory locks only where contention is high and short, always with timeouts.",
+      "status": "pending"
+    },
+    "EB-054": {
+      "title": "Normalization",
+      "gate": "bootstrap",
+      "requirement": "Model the schema in third normal form by default so each fact lives in one place, and document every intentional exception.",
+      "status": "pending"
+    },
+    "EB-055": {
+      "title": "Denormalization",
+      "gate": "release",
+      "requirement": "Denormalize only for a measured read need, document the source of truth, and keep copies consistent through transactions, triggers, or events with a reconciliation check.",
+      "status": "pending"
+    },
+    "EB-056": {
+      "title": "Foreign Keys",
+      "gate": "bootstrap",
+      "requirement": "Declare foreign keys for every relationship (or enforce and test referential integrity in code where the store lacks them) and index referencing columns.",
+      "status": "pending"
+    },
+    "EB-057": {
+      "title": "Unique Constraints",
+      "gate": "bootstrap",
+      "requirement": "Enforce business uniqueness (emails, slugs, idempotency keys) with database unique constraints or indexes rather than check-then-insert logic.",
+      "status": "pending"
+    },
+    "EB-058": {
+      "title": "Cascading Deletes",
+      "gate": "release",
+      "requirement": "Decide ON DELETE behavior per relationship explicitly (RESTRICT by default, CASCADE only for owned children) and test that deletes cannot remove unrelated data.",
+      "status": "pending"
+    },
+    "EB-059": {
+      "title": "Soft Deletes",
+      "gate": "release",
+      "requirement": "Where records must be recoverable or audited, use soft deletes with default query scopes and partial unique indexes, plus a hard-delete job for data that must be erased.",
+      "status": "pending"
+    },
+    "EB-060": {
+      "title": "UUIDs vs Auto-Increment",
+      "gate": "bootstrap",
+      "requirement": "Choose the key strategy deliberately: non-enumerable identifiers (UUIDv7 or ULID) for IDs exposed to clients, sequential keys only internally, and never rely on ID secrecy for authorization.",
+      "status": "pending"
+    },
+    "EB-069": {
+      "title": "Materialized Views",
+      "gate": "release",
+      "requirement": "Use materialized views or summary tables for expensive aggregate reads, with a defined refresh schedule and documented staleness.",
+      "status": "pending"
+    },
+    "EB-070": {
+      "title": "Backups",
+      "gate": "release",
+      "requirement": "Run automated, encrypted backups of every stateful store on a schedule that meets the RPO, keep copies in a separate account or region, and set retention.",
+      "status": "pending"
+    },
+    "EB-071": {
+      "title": "Testing Your Restores",
+      "gate": "release",
+      "requirement": "Restore a backup into an isolated environment on a schedule (before launch and at least quarterly), verify data integrity, and record the measured restore time.",
+      "status": "pending"
+    },
+    "EB-075": {
+      "title": "ORM Lazy Loading",
+      "gate": "release",
+      "requirement": "Disable or audit implicit ORM lazy loading and load relations explicitly so request handlers have predictable query counts.",
+      "status": "pending"
+    },
+    "EB-090": {
+      "title": "Race Conditions",
+      "gate": "bootstrap",
+      "requirement": "Identify read-modify-write paths on shared state and make them atomic (conditional updates, constraints, locks, or idempotency keys), with a concurrency test for critical ones.",
+      "status": "pending"
+    },
+    "EB-091": {
+      "title": "Backpressure",
+      "gate": "release",
+      "requirement": "Bound every queue, buffer, and stream; slow producers or reject work when consumers fall behind instead of growing memory without limit.",
+      "status": "pending"
+    },
+    "EB-094": {
+      "title": "Jitter",
+      "gate": "release",
+      "requirement": "Add random jitter to retry backoff, scheduled jobs, and cache expirations so clients do not synchronize into load spikes.",
+      "status": "pending"
+    },
+    "EB-095": {
+      "title": "Retry Storms",
+      "gate": "release",
+      "requirement": "Retry only idempotent operations, with capped exponential backoff, jitter, a retry budget, and at a single layer of the stack.",
+      "status": "pending"
+    },
+    "EB-105": {
+      "title": "Cache-Control Headers",
+      "gate": "release",
+      "requirement": "Set explicit Cache-Control per response type: `no-store` for sensitive or personalized data, long-lived `immutable` for hashed assets, and `Vary` where content negotiation applies.",
+      "status": "pending"
+    },
+    "EB-122": {
+      "title": "WebSockets",
+      "gate": "release",
+      "requirement": "Authenticate WebSocket connections at upgrade, validate the Origin header, validate every message against a schema, apply per-connection rate and size limits, and use heartbeats to detect dead peers.",
+      "status": "pending"
+    },
+    "EB-123": {
+      "title": "Server-Sent Events",
+      "gate": "release",
+      "requirement": "Use SSE for one-way streams with event IDs and Last-Event-ID resumption, heartbeats, and proxy buffering disabled.",
+      "status": "pending"
+    },
+    "EB-124": {
+      "title": "Long Polling",
+      "gate": "release",
+      "requirement": "Use long polling only as a fallback with bounded hold times, server timeouts, and limits on concurrently held requests.",
+      "status": "pending"
+    },
+    "EB-129": {
+      "title": "Backward Compatibility",
+      "gate": "release",
+      "requirement": "Make API, schema, and message changes additive by default; breaking changes require a new version and a migration window.",
+      "status": "pending"
+    },
+    "EB-131": {
+      "title": "Compression",
+      "gate": "release",
+      "requirement": "Compress text responses (gzip or brotli), skip already-compressed formats, and never compress secrets mixed with attacker-controlled content (BREACH).",
+      "status": "pending"
+    },
+    "EB-133": {
+      "title": "Egress Fees",
+      "gate": "release",
+      "requirement": "Estimate and monitor cross-zone, cross-region, and internet egress costs, co-locating chatty services and data and using CDNs or private links where they reduce egress.",
+      "status": "pending"
+    },
+    "EB-151": {
+      "title": "RTO & RPO",
+      "gate": "release",
+      "requirement": "Set recovery time and recovery point objectives per system and verify that backups, replication, and restore drills meet them.",
+      "status": "pending"
+    },
+    "EB-168": {
+      "title": "Structured Logging",
+      "gate": "bootstrap",
+      "requirement": "Emit structured logs (JSON) with timestamp, level, component, and correlation ID, and never log secrets, tokens, passwords, or unredacted personal data.",
+      "status": "pending"
+    },
+    "EB-169": {
+      "title": "Log Levels",
+      "gate": "bootstrap",
+      "requirement": "Use consistent log levels (error for actionable failures, warn, info for lifecycle events, debug disabled in production) configurable without a code change.",
+      "status": "pending"
+    },
+    "EB-177": {
+      "title": "Error Tracking",
+      "gate": "release",
+      "requirement": "Capture unhandled errors with stack traces, release version, and context in an error tracker, scrub personal data, and alert on new or regressed issues.",
+      "status": "pending"
+    },
+    "EB-195": {
+      "title": "Semantic Versioning",
+      "gate": "bootstrap",
+      "requirement": "Version releases and packages with semantic versioning, tag releases, and keep a changelog that flags breaking changes.",
+      "status": "pending"
+    },
+    "EB-196": {
+      "title": "Lockfiles",
+      "gate": "bootstrap",
+      "requirement": "Commit the package manager lockfile for every runtime and install from it in CI (`npm ci`, hashed requirements, `cargo --locked`).",
+      "status": "pending"
+    },
+    "EB-197": {
+      "title": "Reproducible Builds",
+      "gate": "bootstrap",
+      "requirement": "Pin runtime and tool versions (engines, toolchain files, base image digests) so the same commit produces the same artifact.",
+      "status": "pending"
+    },
+    "EB-198": {
+      "title": "Branch Protection",
+      "gate": "bootstrap",
+      "requirement": "Protect the default branch: require reviewed pull requests with passing CI, and block force-pushes and deletion.",
+      "status": "pending"
+    },
+    "EB-199": {
+      "title": "Public S3 Buckets",
+      "gate": "release",
+      "requirement": "Block public access to buckets by default, serve public assets through a CDN with origin access control, and alert on bucket policy changes.",
+      "status": "pending"
+    },
+    "EB-200": {
+      "title": "Presigned URLs",
+      "gate": "release",
+      "requirement": "Grant clients access to private objects with short-lived presigned URLs scoped to one object and method, with size and content-type conditions on uploads.",
+      "status": "pending"
+    },
+    "EB-202": {
+      "title": "Unit Tests",
+      "gate": "bootstrap",
+      "requirement": "Cover business logic with fast, deterministic unit tests that run on every change.",
+      "status": "pending"
+    },
+    "EB-203": {
+      "title": "Integration Tests",
+      "gate": "release",
+      "requirement": "Test integration with real dependencies (database, queues, HTTP) through containers or local emulators in CI, not only mocks.",
+      "status": "pending"
+    },
+    "EB-204": {
+      "title": "End-to-End Tests",
+      "gate": "release",
+      "requirement": "Automate end-to-end tests for critical user journeys against a deployed or production-like build.",
+      "status": "pending"
+    },
+    "EB-206": {
+      "title": "Flaky Tests",
+      "gate": "release",
+      "requirement": "Track flaky tests, quarantine them with an owner and deadline, and fix root causes (time, ordering, shared state, network) instead of adding retries.",
+      "status": "pending"
+    },
+    "EB-207": {
+      "title": "Mocking",
+      "gate": "release",
+      "requirement": "Mock only at boundaries you do not own, keep mocks consistent with real contracts, and prefer fakes or real local services for persistence.",
+      "status": "pending"
+    },
+    "EB-208": {
+      "title": "Regression Tests",
+      "gate": "release",
+      "requirement": "Add a regression test reproducing every fixed bug, before or with the fix.",
+      "status": "pending"
+    },
+    "EB-210": {
+      "title": "Property-Based Testing",
+      "gate": "release",
+      "requirement": "Use property-based tests for parsers, serializers, money, dates, and other invariant-heavy logic.",
+      "status": "pending"
+    },
+    "EB-211": {
+      "title": "Fuzzing",
+      "gate": "release",
+      "requirement": "Fuzz parsers and input-handling endpoints (file formats, request bodies) to find crashes and validation gaps.",
+      "status": "pending"
+    },
+    "EB-212": {
+      "title": "Error Handling",
+      "gate": "bootstrap",
+      "requirement": "Handle errors explicitly at boundaries with typed errors, no swallowed exceptions, user-safe messages without stack traces or internals, and logged context for operators.",
+      "status": "pending"
+    },
+    "EB-213": {
+      "title": "Edge Cases",
+      "gate": "release",
+      "requirement": "Test empty, null, maximum, minimum, duplicate, and concurrent inputs for each public function and endpoint.",
+      "status": "pending"
+    },
+    "EB-214": {
+      "title": "Off-by-One Errors",
+      "gate": "release",
+      "requirement": "Use half-open ranges consistently, prefer iteration helpers over manual index arithmetic, and test boundaries in pagination, ranges, and date intervals.",
+      "status": "pending"
+    },
+    "EB-215": {
+      "title": "Floating Point Math",
+      "gate": "release",
+      "requirement": "Never compare floating-point values for equality; use tolerances, integer or decimal arithmetic for exact quantities, and explicit rounding modes.",
+      "status": "pending"
+    },
+    "EB-217": {
+      "title": "Time Zones",
+      "gate": "bootstrap",
+      "requirement": "Store and transmit instants in UTC (ISO 8601 with offset or timestamptz), keep the user's IANA time zone separately, and convert only for presentation.",
+      "status": "pending"
+    },
+    "EB-218": {
+      "title": "Daylight Saving Time",
+      "gate": "release",
+      "requirement": "Schedule local-time recurrences with a time zone library and test DST gaps and overlaps (missing and repeated hours).",
+      "status": "pending"
+    },
+    "EB-219": {
+      "title": "Unicode",
+      "gate": "release",
+      "requirement": "Normalize text (NFC) before comparing or storing identifiers, count grapheme clusters for user-visible lengths, and guard identifiers against confusable characters.",
+      "status": "pending"
+    },
+    "EB-220": {
+      "title": "Character Encoding",
+      "gate": "bootstrap",
+      "requirement": "Use UTF-8 end to end (source, HTTP charset, database encoding and collation, files) and declare encodings explicitly at every boundary.",
+      "status": "pending"
+    },
+    "EB-221": {
+      "title": "Thread Safety",
+      "gate": "release",
+      "requirement": "Protect shared mutable state accessed by threads, workers, or concurrent async tasks through immutability, synchronization, or single-owner design.",
+      "status": "pending"
+    },
+    "EB-223": {
+      "title": "Unhandled Promise Rejections",
+      "gate": "bootstrap",
+      "requirement": "Await or explicitly handle every promise or future, lint against floating promises, and log and restart on unhandled rejections instead of continuing in an unknown state.",
+      "status": "pending"
+    },
+    "EB-224": {
+      "title": "Integer Overflow",
+      "gate": "release",
+      "requirement": "Validate numeric ranges, use 64-bit or arbitrary-precision types for counters, IDs, and money, and keep identifiers beyond 2^53 as strings in JavaScript.",
+      "status": "pending"
+    },
+    "EB-226": {
+      "title": "Schema Validation",
+      "gate": "bootstrap",
+      "requirement": "Validate data at every boundary with runtime schemas that also produce static types, and reject unknown fields on write paths.",
+      "status": "pending"
+    },
+    "EB-227": {
+      "title": "Debouncing",
+      "gate": "release",
+      "requirement": "Debounce or throttle high-frequency UI events (search-as-you-type, resize, autosave) and disable submission while a request is in flight to prevent duplicates.",
+      "status": "pending"
+    },
+    "EB-228": {
+      "title": "Big O Notation",
+      "gate": "release",
+      "requirement": "Know the complexity of hot paths, avoid quadratic or worse algorithms over unbounded input, and cap input sizes where complexity cannot be reduced.",
+      "status": "pending"
+    },
+    "EB-229": {
+      "title": "Technical Debt",
+      "gate": "release",
+      "requirement": "Record known shortcuts as tracked debt items with impact and owner, and reserve capacity to pay them down.",
+      "status": "pending"
+    },
+    "EB-230": {
+      "title": "Dead Code",
+      "gate": "release",
+      "requirement": "Remove unused code, dependencies, flags, and endpoints, and run unused-export or unused-dependency detection in CI.",
+      "status": "pending"
+    },
+    "EB-231": {
+      "title": "Merge Conflicts",
+      "gate": "release",
+      "requirement": "Keep branches short-lived, integrate the default branch often, rerun tests after resolving conflicts, and fail CI on committed conflict markers.",
+      "status": "pending"
+    },
+    "EB-232": {
+      "title": "GDPR",
+      "gate": "release",
+      "requirement": "Document lawful basis, data inventory, retention, and processors, and implement data subject access, export, rectification, and erasure workflows.",
+      "status": "pending"
+    },
+    "EB-233": {
+      "title": "PII Handling",
+      "gate": "bootstrap",
+      "requirement": "Classify personal data fields, minimize collection, restrict access, mask them in logs and non-production environments, and never use real personal data in fixtures or tests.",
+      "status": "pending"
+    },
+    "EB-234": {
+      "title": "Audit Logs",
+      "gate": "release",
+      "requirement": "Record security-relevant events (logins, permission changes, data exports, administrative actions) in append-only, tamper-evident audit logs with actor, action, target, time, and retention.",
+      "status": "pending"
+    },
+    "EB-238": {
+      "title": "Cookie Consent",
+      "gate": "release",
+      "requirement": "Ask for consent before setting non-essential cookies or trackers where required, make rejecting as easy as accepting, and record consent.",
+      "status": "pending"
+    },
+    "EB-239": {
+      "title": "Software Licenses",
+      "gate": "release",
+      "requirement": "Inventory dependency licenses (SBOM), block incompatible licenses in CI, and include required notices.",
+      "status": "pending"
+    },
+    "EB-245": {
+      "title": "Hallucinated Packages",
+      "gate": "bootstrap",
+      "requirement": "Verify that every dependency an AI agent proposes exists, is the intended package rather than a typosquat, has an established maintainer and history, and is reviewed before installation.",
+      "status": "pending"
+    },
+    "EB-250": {
+      "title": "Reading the maxed LOC Diff",
+      "gate": "bootstrap",
+      "requirement": "Review the complete diff of every agent-generated change before merging, including large and generated files, and split changes that exceed a reviewable size instead of skimming them.",
+      "status": "pending"
+    },
+    "EB-251": {
+      "title": "Command and Code Injection",
+      "gate": "release",
+      "requirement": "Never pass untrusted input to a shell, `eval`, `new Function`, `vm`, dynamic `require` or `import`, or a language `exec`; spawn processes with an argument array and no shell, allowlist the executable and its options, put `--` before untrusted arguments, and reject values that start with `-`.",
+      "status": "pending"
+    },
+    "EB-252": {
+      "title": "NoSQL and ORM Query Injection",
+      "gate": "release",
+      "requirement": "Accept only primitive, schema-validated values in query filters: reject objects and operator keys (`$where`, `$ne`, `$regex`, `$gt`) from client input, never build NoSQL or ORM filters by spreading request data, and use raw-query escape hatches (`$queryRawUnsafe`, `sequelize.query`, `.raw`) only with bound parameters.",
+      "status": "pending"
+    },
+    "EB-253": {
+      "title": "Template, Expression, and Directory Query Injection",
+      "gate": "release",
+      "requirement": "Never compile user-controlled strings as templates or expressions (server-side templates, Expression Language, SpEL, OGNL, SSI); pass user data only as variables to sandboxed, auto-escaping engines, and build LDAP and XPath queries with library escaping or parameterization.",
+      "status": "pending"
+    },
+    "EB-254": {
+      "title": "XML External Entities",
+      "gate": "release",
+      "requirement": "Parse XML (including SVG, DOCX, XLSX, SAML, and RSS) with DTDs, external entities, and XInclude disabled, enforce entity-expansion and size limits, and prefer JSON where the format is yours to choose.",
+      "status": "pending"
+    },
+    "EB-255": {
+      "title": "Header and Host Injection",
+      "gate": "release",
+      "requirement": "Reject CR and LF in every value written to HTTP headers, cookies, redirects, email headers, or SMTP commands; build absolute URLs from a configured base URL instead of the Host or X-Forwarded-Host header; validate Host against an allowlist (which also defeats DNS rebinding of local services); and trust X-Forwarded-* headers only from configured proxies.",
+      "status": "pending"
+    },
+    "EB-256": {
+      "title": "Open Redirects",
+      "gate": "release",
+      "requirement": "Redirect only to relative paths or to destinations on an explicit allowlist; validate the parsed URL scheme and host rather than string prefixes, reject protocol-relative (`//`) and backslash variants, and map return targets to server-side identifiers when possible.",
+      "status": "pending"
+    },
+    "EB-257": {
+      "title": "Unsafe Deserialization and Object Merging",
+      "gate": "release",
+      "requirement": "Never deserialize untrusted data with formats that instantiate types or run code (pickle, Java native serialization, PHP `unserialize`, .NET BinaryFormatter, unsafe YAML loaders, `torch.load` without weights-only); parse into plain data validated by schemas, and merge untrusted objects only after rejecting `__proto__`, `constructor`, and `prototype` keys or into prototype-less objects.",
+      "status": "pending"
+    },
+    "EB-263": {
+      "title": "TLS Configuration and Certificate Validation",
+      "gate": "release",
+      "requirement": "Never disable certificate or hostname verification in any client (`rejectUnauthorized: false`, `verify=False`, `InsecureSkipVerify`, `NODE_TLS_REJECT_UNAUTHORIZED=0`); serve TLS 1.2 or newer with AEAD cipher suites only; encrypt service-to-service traffic on shared networks; and pin trust stores rather than leaf certificates unless rotation is automated.",
+      "status": "pending"
+    },
+    "EB-264": {
+      "title": "Password and Credential Policy",
+      "gate": "release",
+      "requirement": "Follow NIST SP 800-63B: require at least 8 characters (15 for single-factor administrators) with a generous maximum, reject passwords found in breach corpora or common-password lists, drop composition rules and periodic forced rotation, and never ship default or seeded production passwords.",
+      "status": "pending"
+    },
+    "EB-265": {
+      "title": "MFA Bypass and Fatigue Resistance",
+      "gate": "release",
+      "requirement": "Issue a full session only after every required factor is verified on the server, bind each challenge to its login attempt, rate-limit and expire one-time codes, use number matching or phishing-resistant WebAuthn instead of bare push approvals, and require the same assurance for recovery and factor changes.",
+      "status": "pending"
+    },
+    "EB-266": {
+      "title": "Account Recovery Security",
+      "gate": "release",
+      "requirement": "Build password-reset and verification links from a configured base URL, use single-use random tokens with at least 128 bits of entropy stored hashed with a short expiry, invalidate them on use and on password change, revoke existing sessions after a reset, and notify the account owner.",
+      "status": "pending"
+    },
+    "EB-267": {
+      "title": "Cryptographic Algorithms and Randomness",
+      "gate": "release",
+      "requirement": "Use vetted libraries and current algorithms only (AES-GCM or ChaCha20-Poly1305, SHA-256 or stronger, Ed25519 or ECDSA P-256, RSA 3072+ with OAEP or PSS); never use MD5, SHA-1, DES, RC4, ECB mode, static or reused IVs and nonces, or custom schemes for security; and generate every token, key, identifier, and nonce with a cryptographically secure random generator.",
+      "status": "pending"
+    },
+    "EB-268": {
+      "title": "Service Exposure and Default Credentials",
+      "gate": "release",
+      "requirement": "Require authentication on every reachable datastore, admin panel, and debug, metrics, or management endpoint; bind them to private interfaces or networks, publish container ports on localhost unless intentionally public, disable debug modes in production, and replace every vendor or seeded default credential before first start.",
+      "status": "pending"
+    },
+    "EB-269": {
+      "title": "Web Root and Artifact Exposure",
+      "gate": "release",
+      "requirement": "Serve only a dedicated build output directory; deny dotfiles, `.git`, `.env`, backups, archives, and source files; disable directory listing; and do not publish source maps or server source in production unless that is an explicit decision.",
+      "status": "pending"
+    },
+    "EB-275": {
+      "title": "Business Logic Invariants",
+      "gate": "release",
+      "requirement": "Write down the invariants of each business flow (state transitions, limits, ownership, prices, quantities, one-time actions) and enforce them on the server: recompute prices and totals from server data, reject negative or out-of-range quantities, enforce step order, and add an abuse-case test for each invariant.",
+      "status": "pending"
+    },
+    "EB-276": {
+      "title": "Package Registry Configuration",
+      "gate": "release",
+      "requirement": "Resolve internal packages only from their private registry through scoped registry mapping, reserve internal names or scopes on public registries, never mix public and private indexes in one resolution (`--extra-index-url`), and verify that lockfile resolved URLs point at the intended registry.",
+      "status": "pending"
+    },
+    "EB-277": {
+      "title": "Maintainer Account Security",
+      "gate": "release",
+      "requirement": "Require phishing-resistant MFA for every account that can change code, packages, CI, cloud, DNS, or the registrar; grant the least privilege needed, remove access promptly at offboarding, review access periodically, and verify out of band any request to share credentials, grant access, or change payment details.",
+      "status": "pending"
+    }
+  }
+}

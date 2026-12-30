@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeMCPExecution": [
+      {
+        "command": "cd \"${ORION_HOME:-../orion}\" && node --import tsx agents/skills/tier-1-services/web-privacy-guard/scripts/hook.ts --harness cursor --event pre"
+      }
+    ]
+  }
+}

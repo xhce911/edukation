@@ -1,0 +1,27 @@
+{
+  "id": "project.orion-lite",
+  "name": "orion-lite",
+  "description": "Local reduced project operations for a standalone application.",
+  "version": "0.2.0",
+  "specVersion": "1",
+  "entrypoint": {
+    "command": "node",
+    "args": [
+      "agents/skills/orion-lite/scripts/run_lite.mjs"
+    ]
+  },
+  "input": {
+    "format": "json"
+  },
+  "output": {
+    "format": "json"
+  },
+  "sideEffects": "none",
+  "network": "none",
+  "timeoutMs": 30000,
+  "failureModes": [
+    "invalid_input",
+    "skill_contract_error",
+    "command_failed"
+  ]
+}

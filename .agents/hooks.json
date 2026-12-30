@@ -1,0 +1,16 @@
+{
+  "orion-web-privacy-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "search_web|web_?search|google_web_search|read_url_content|fetch_url|web_?fetch|open_browser_url|browser_.*|.*orion_computer.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd .. && cd \"${ORION_HOME:-../orion}\" && node --import tsx agents/skills/tier-1-services/web-privacy-guard/scripts/hook.ts --harness antigravity --event pre",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

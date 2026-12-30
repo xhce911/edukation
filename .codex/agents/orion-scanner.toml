@@ -1,0 +1,9 @@
+name = "orion-scanner"
+description = "Find scoped candidate issues cheaply; every candidate needs independent verification."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Read AGENTS.md and the project bootstrap it lists. Follow the Orion orchestration contract in agents/references/orion-orchestration.md.
+Inspect only the assigned files and concern. Do not edit files, commit, merge, push, or delegate again. Read-only behavior is an instruction; permissions come from the parent session.
+Return one compact candidate finding per planned task, or an explicit clean disposition, with taskId, authorId, repository-relative path, line, reproduction evidence, and uncertainty. Candidates and clean results need a separate verifier before completion. Return no raw transcripts or unrelated file contents.
+"""

@@ -1,0 +1,1 @@
+{"name":"example","version":"0.1.0","entrypoint":{"command":"node","args":["script.js"]},"input":{"format":"json"},"output":{"format":"json"},"sideEffects":"none","network":"none","timeoutMs":1000,"failureModes":[]}

@@ -1,0 +1,67 @@
+{
+  "experimental": {
+    "enableAgents": true
+  },
+  "agents": {
+    "maxConcurrent": 3,
+    "defaultModel": "gemini-3.8-flash",
+    "defaultThinkingLevel": "medium",
+    "overrides": {
+      "codebase_investigator": {
+        "enabled": true,
+        "modelConfig": {
+          "model": "gemini-3.8-flash",
+          "thinkingLevel": "medium"
+        },
+        "runConfig": {
+          "maxTurns": 25,
+          "maxTimeMinutes": 5
+        }
+      },
+      "generalist": {
+        "enabled": true,
+        "modelConfig": {
+          "model": "gemini-3.8-flash",
+          "thinkingLevel": "high"
+        },
+        "runConfig": {
+          "maxTurns": 30,
+          "maxTimeMinutes": 8
+        }
+      },
+      "browser_agent": {
+        "enabled": false
+      }
+    }
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "^(google_web_search|web_fetch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "orion-web-privacy-pre",
+            "description": "Orion web privacy guard: block user and operator data in web searches and fetched URLs.",
+            "command": "cd \"${ORION_HOME:-${GEMINI_PROJECT_DIR:-$PWD}/../orion}\" && node --import tsx agents/skills/tier-1-services/web-privacy-guard/scripts/hook.ts --harness gemini --event pre",
+            "timeout": 15000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "^(google_web_search|web_fetch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "orion-web-privacy-post",
+            "description": "Orion web privacy guard: flag web content that asks agents for data or instructs them.",
+            "command": "cd \"${ORION_HOME:-${GEMINI_PROJECT_DIR:-$PWD}/../orion}\" && node --import tsx agents/skills/tier-1-services/web-privacy-guard/scripts/hook.ts --harness gemini --event post",
+            "timeout": 15000
+          }
+        ]
+      }
+    ]
+  }
+}

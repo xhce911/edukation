@@ -1,0 +1,26 @@
+{
+  "name": "prompt-templates",
+  "description": "List, retrieve, render and validate this project’s prompt templates; no workflow execution.",
+  "version": "2.0.0",
+  "entrypoint": {
+    "command": "node",
+    "args": [
+      "agents/skills/prompt-templates/scripts/run.mjs"
+    ]
+  },
+  "input": {
+    "format": "json"
+  },
+  "output": {
+    "format": "json"
+  },
+  "sideEffects": "none",
+  "network": "none",
+  "timeoutMs": 10000,
+  "failureModes": [
+    "catalog_stale_run_templates_sync",
+    "template_not_found",
+    "missing_variables",
+    "maintenance_entrypoint_required"
+  ]
+}

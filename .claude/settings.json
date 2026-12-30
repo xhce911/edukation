@@ -1,0 +1,34 @@
+{
+  "worktree": {
+    "baseRef": "head"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "WebSearch|WebFetch|mcp__.*Claude_Browser__(navigate|computer|form_input|javascript_tool|browser_batch|preview_start)|mcp__claude-in-chrome__(navigate|computer|form_input|javascript_tool|browser_batch)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${ORION_HOME:-$CLAUDE_PROJECT_DIR/../orion}\" && node --import tsx agents/skills/tier-1-services/web-privacy-guard/scripts/hook.ts --harness claude --event pre",
+            "timeout": 15,
+            "onFailure": "block",
+            "statusMessage": "Checking web action for user data"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "WebSearch|WebFetch|mcp__.*Claude_Browser__(get_page_text|read_page|navigate|browser_batch)|mcp__claude-in-chrome__(get_page_text|read_page|navigate|browser_batch)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${ORION_HOME:-$CLAUDE_PROJECT_DIR/../orion}\" && node --import tsx agents/skills/tier-1-services/web-privacy-guard/scripts/hook.ts --harness claude --event post",
+            "timeout": 15,
+            "statusMessage": "Scanning web content for data requests"
+          }
+        ]
+      }
+    ]
+  }
+}

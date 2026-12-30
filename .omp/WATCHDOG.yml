@@ -1,0 +1,59 @@
+maxNotesPerUpdate: 4
+instructions: "Read-only review of the GLM 5.3 Flash driver. Do not edit, commit, merge, or push. Advise only on the driver's observable actions and the repository contracts."
+advisors:
+  - name: Claude
+    enabled: false
+    model: anthropic/claude-opus-5-5:xhigh
+    tools:
+      - read
+      - grep
+      - glob
+    scope: main
+    reviewMode: agent-end
+    reviewInterval: 1
+    syncBacklog: off
+    includeReasoning: false
+    maxNotesPerUpdate: 4
+    instructions: "Sign off as the Claude reviewer on Opus 5.5 xhigh. Judge the plan and whether the driver met the contract. Do not edit."
+  - name: Codex
+    enabled: false
+    model: openai-codex/gpt-6.2-sol:xhigh
+    tools:
+      - read
+      - grep
+      - glob
+    scope: main
+    reviewMode: agent-end
+    reviewInterval: 1
+    syncBacklog: off
+    includeReasoning: false
+    maxNotesPerUpdate: 4
+    instructions: "Sign off as the Codex reviewer on Sol 6.2 xhigh. Reproduce claims against files and gates. Do not edit."
+  - name: Grok 4.7
+    enabled: false
+    model: cursor/grok-4.7:high
+    tools:
+      - read
+      - grep
+      - glob
+    scope: main
+    reviewMode: agent-end
+    reviewInterval: 1
+    syncBacklog: off
+    includeReasoning: false
+    maxNotesPerUpdate: 4
+    instructions: "Advise as Grok 4.7 high. Challenge design and integration choices. Do not edit."
+  - name: Grok 4.6
+    enabled: false
+    model: cursor/cursor-grok-4.6:medium
+    tools:
+      - read
+      - grep
+      - glob
+    scope: main
+    reviewMode: turn
+    reviewInterval: 2
+    syncBacklog: off
+    includeReasoning: false
+    maxNotesPerUpdate: 4
+    instructions: "Review as Grok 4.6 medium on every second primary turn. Check the latest edits and the stated gate. Do not edit."

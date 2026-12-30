@@ -1,0 +1,15 @@
+modelRoleStorage: project
+modelRoles:
+  default: opencode-zen/glm-5.3-flash:high
+  smol: opencode-zen/glm-5.3-flash:low
+  plan: opencode-zen/glm-5.3-flash:high
+  advisor: opencode-zen/glm-5.3-flash:low
+advisor:
+  enabled: false
+  syncBacklog: "off"
+  continueSeverity: concern
+retry:
+  # Subscription logins (Claude Code, Codex, Cursor/Grok, Antigravity) are not used in omp (operator decision 2026-11-23).
+  # No cross-provider fallback chains: a limit or provider error fails the request instead of hopping to a subscription account.
+  enabled: true
+  modelFallback: false

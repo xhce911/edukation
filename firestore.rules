@@ -1,0 +1,166 @@
+rules_version = '2';
+
+// Ruleset CONSOLIDADO del proyecto compartido portafolio-52798.
+// Conviven en este proyecto: Myplanner (myplaned.web.app), Eduktiva
+// (eduktiva.web.app), Eval-system ROB & SECU (portafolio-52798.web.app)
+// e Inventario RoboLab (inventario-robolab-52798.web.app).
+// IMPORTANTE: cada repo debe mantener ESTE archivo (o el consolidado)
+// para que un deploy de reglas no rompa a los demás.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cuenta real (docente/usuario). Las sesiones anónimas de alumnos en
+    // Eventos NO cuentan como sesión para el resto de las apps.
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Administrador de Eduktiva: cuenta real cuyo UID está en eduktivaAdmins.
+    function isEduktivaAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/eduktivaAdmins/$(request.auth.uid));
+    }
+
+    // Alumno de Eventos: sesión anónima cuyo acceso apunta a una matrícula vigente.
+    function hasEventAccess() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && exists(/databases/$(database)/documents/eventosAccesos/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/eventosMatriculas/$(
+             get(/databases/$(database)/documents/eventosAccesos/$(request.auth.uid)).data.matricula));
+    }
+
+    // ============ Myplanner · planeaciones solo del autor ============
+    match /planeaciones/{docId} {
+      allow read: if signedIn() && resource.data.createdBy == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow update: if signedIn() && resource.data.createdBy == request.auth.uid;
+      allow delete: if false;
+
+      match /versions/{versionId} {
+        allow read: if signedIn() &&
+          (resource.data.savedBy == request.auth.uid ||
+           get(/databases/$(database)/documents/planeaciones/$(docId)).data.createdBy == request.auth.uid);
+        allow create: if signedIn() &&
+          request.resource.data.savedBy == request.auth.uid &&
+          get(/databases/$(database)/documents/planeaciones/$(docId)).data.createdBy == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // ============ Myplanner · Planeación 2026 (programa curricular TIC) ============
+    // Contenido institucional: lectura autenticada; edición por docentes autenticados.
+    match /planeacion26/{docId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    // ============ Myplanner · Calendario PAC ============
+    // Plan anual escolar: lectura autenticada; edición por docentes autenticados.
+    match /pac/{docId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    // ============ Eduktiva · catálogo, actividades y landing ============
+    // Lectura pública; solo los administradores crean, editan o borran.
+    match /resources/{resourceId} {
+      allow read: if true;
+      allow write: if isEduktivaAdmin();
+    }
+
+    match /activities/{activityId} {
+      allow read: if true;
+      allow write: if isEduktivaAdmin();
+    }
+
+    match /landing/{docId} {
+      allow read: if true;
+      allow write: if isEduktivaAdmin();
+    }
+
+    // Administradores: un documento por cuenta, con su UID como ID. Se gestionan
+    // solo desde la consola de Firebase; cada cuenta puede leer solo el suyo.
+    match /eduktivaAdmins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // ============ Eval-system ROB & SECU ============
+    // Perfiles de usuario: lectura pública (para vistas compartidas),
+    // escritura solo del propio perfil.
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Grupos de evaluación: lectura autenticada o por token compartido;
+    // escritura solo del dueño (create con autenticación).
+    match /groups/{groupId} {
+      allow read: if signedIn() || resource.data.shareToken != null;
+      allow write: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn();
+    }
+
+    // ============ Eval-system · Eventos (galería) ============
+    // Docentes: leen y administran todo. Alumnos (anónimos con matrícula): solo
+    // leen eventos publicados y sus archivos.
+    match /eventos/{eventoId} {
+      allow read: if signedIn() || (hasEventAccess() && resource.data.publicado == true);
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if signedIn();
+
+      match /media/{mediaId} {
+        allow read: if signedIn() || (hasEventAccess()
+          && get(/databases/$(database)/documents/eventos/$(eventoId)).data.publicado == true);
+        allow create: if signedIn() && request.resource.data.uploadedBy == request.auth.uid;
+        allow update, delete: if signedIn();
+      }
+
+      // Foto completa guardada en Firestore (mismo acceso que su registro en media)
+      match /archivos/{fileId} {
+        allow read: if signedIn() || (hasEventAccess()
+          && get(/databases/$(database)/documents/eventos/$(eventoId)).data.publicado == true);
+        allow create: if signedIn() && request.resource.data.uploadedBy == request.auth.uid;
+        allow update, delete: if signedIn();
+      }
+    }
+
+    // ============ Eval-system · Horarios (públicos) ============
+    // Cualquiera los consulta sin contraseña; solo docentes los editan.
+    match /horarios/{nivel} {
+      allow read: if true;
+      allow write: if signedIn() && nivel in ['secundaria', 'primaria'];
+    }
+
+    // Matrículas con acceso a Eventos: solo docentes (los alumnos nunca la leen).
+    match /eventosMatriculas/{matricula} {
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn() && matricula.matches('^[0-9]{6}$');
+    }
+
+    // Acceso de un alumno: se crea solo si su matrícula está registrada.
+    match /eventosAccesos/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && request.resource.data.keys().hasOnly(['matricula', 'createdAt'])
+        && request.resource.data.matricula is string
+        && exists(/databases/$(database)/documents/eventosMatriculas/$(request.resource.data.matricula));
+      allow delete: if false;
+    }
+
+    // ============ Inventario RoboLab ============
+    // Inventarios por scope (assets, audits, changeHistory, locations, teacherInvites)
+    match /inventories/{scope}/{kind} {
+      allow read, write: if signedIn();
+    }
+
+    // Todo lo demás queda denegado por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

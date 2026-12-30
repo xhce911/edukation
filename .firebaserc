@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "portafolio-52798"
+  },
+  "targets": {
+    "portafolio-52798": {
+      "hosting": {
+        "eduktiva": [
+          "eduktiva"
+        ]
+      }
+    }
+  }
+}

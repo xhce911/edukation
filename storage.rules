@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Ruleset CONSOLIDADO de storage del proyecto compartido portafolio-52798
+// (bucket portafolio-52798.appspot.com).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Cuenta real; las sesiones anónimas (alumnos de Eventos) no cuentan.
+    function staff() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Administrador de Eduktiva: su UID está en la colección eduktivaAdmins.
+    function isEduktivaAdmin() {
+      return staff()
+        && firestore.exists(/databases/(default)/documents/eduktivaAdmins/$(request.auth.uid));
+    }
+
+    function hasEventAccess() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && firestore.exists(/databases/(default)/documents/eventosAccesos/$(request.auth.uid))
+        && firestore.exists(/databases/(default)/documents/eventosMatriculas/$(
+             firestore.get(/databases/(default)/documents/eventosAccesos/$(request.auth.uid)).data.matricula));
+    }
+
+    // ============ Eduktiva · Materiales del catálogo ============
+    // Lectura pública (descarga); solo los administradores suben o borran.
+    match /materiales/{file} {
+      allow read: if true;
+      allow create, update: if isEduktivaAdmin()
+        && request.resource.size < 50 * 1024 * 1024;
+      allow delete: if isEduktivaAdmin();
+    }
+
+    // ============ Eval-system · Eventos (fotos y videos) ============
+    match /eventos/{eventoId}/{allPaths=**} {
+      allow read: if staff() || hasEventAccess();
+      allow create, update: if staff()
+        && request.resource.size < 200 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType.matches('video/.*'));
+      allow delete: if staff();
+    }
+
+    // Todo lo demás queda denegado
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
